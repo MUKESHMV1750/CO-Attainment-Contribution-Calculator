@@ -753,12 +753,9 @@
 
         // Midterm 1 Calculations
         function calculateMidterm1() {
-            const co1 = parseFloat(document.getElementById('m1-co1').value) || 0;
-            const co2 = parseFloat(document.getElementById('m1-co2').value) || 0;
-            
-            // Validate inputs
-            validateInput('m1-co1', maxMarks['CO1']);
-            validateInput('m1-co2', maxMarks['CO2']);
+            // Validate inputs and get validated values
+            const co1 = validateInput('m1-co1', maxMarks['CO1']);
+            const co2 = validateInput('m1-co2', maxMarks['CO2']);
             
             // Calculate attainments
             const att1 = (co1 / maxMarks['CO1']) * 100;
@@ -784,14 +781,10 @@
 
         // Midterm 2 Calculations
         function calculateMidterm2() {
-            const co3 = parseFloat(document.getElementById('m2-co3').value) || 0;
-            const co4 = parseFloat(document.getElementById('m2-co4').value) || 0;
-            const co5 = parseFloat(document.getElementById('m2-co5').value) || 0;
-            
-            // Validate inputs
-            validateInput('m2-co3', maxMarks['CO3']);
-            validateInput('m2-co4', maxMarks['CO4']);
-            validateInput('m2-co5', maxMarks['CO5']);
+            // Validate inputs and get validated values
+            const co3 = validateInput('m2-co3', maxMarks['CO3']);
+            const co4 = validateInput('m2-co4', maxMarks['CO4']);
+            const co5 = validateInput('m2-co5', maxMarks['CO5']);
             
             // Calculate attainments
             const att3 = (co3 / maxMarks['CO3']) * 100;
@@ -823,18 +816,26 @@
         // Validate Input
         function validateInput(inputId, maxValue) {
             const input = document.getElementById(inputId);
-            const value = parseFloat(input.value) || 0;
+            let value = parseFloat(input.value);
+            
+            if (isNaN(value)) {
+                return 0;
+            }
             
             if (value > maxValue) {
                 input.value = maxValue;
+                value = maxValue;
                 input.classList.add('error');
                 setTimeout(() => input.classList.remove('error'), 1000);
                 alert(`Maximum marks allowed is ${maxValue}`);
             } else if (value < 0) {
                 input.value = 0;
+                value = 0;
                 input.classList.add('error');
                 setTimeout(() => input.classList.remove('error'), 1000);
             }
+            
+            return value;
         }
 
         // Clear Functions
