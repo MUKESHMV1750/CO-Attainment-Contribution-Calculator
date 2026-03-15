@@ -1,0 +1,956 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CO Attainment & Contribution Calculator</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, sans-serif;
+        }
+
+        :root {
+            --bg-primary: #ffffff;
+            --bg-secondary: #f8f9fa;
+            --text-primary: #333333;
+            --text-secondary: #666666;
+            --border-color: #dee2e6;
+            --primary-color: #4361ee;
+            --success-color: #2ecc71;
+            --warning-color: #f39c12;
+            --danger-color: #e74c3c;
+            --card-bg: #ffffff;
+            --header-bg: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            --shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+        }
+
+        [data-theme="dark"] {
+            --bg-primary: #1a1a1a;
+            --bg-secondary: #2d2d2d;
+            --text-primary: #ffffff;
+            --text-secondary: #b3b3b3;
+            --border-color: #404040;
+            --primary-color: #667eea;
+            --card-bg: #2d2d2d;
+            --header-bg: linear-gradient(135deg, #2d2d2d 0%, #1a1a1a 100%);
+            --shadow: 0 4px 6px rgba(0, 0, 0, 0.3);
+        }
+
+        body {
+            background-color: var(--bg-secondary);
+            color: var(--text-primary);
+            line-height: 1.6;
+            transition: all 0.3s ease;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        /* Header Styles */
+        .header {
+            background: var(--header-bg);
+            color: white;
+            padding: 20px 30px;
+            border-radius: 15px;
+            margin-bottom: 30px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: var(--shadow);
+        }
+
+        .header h1 {
+            font-size: 1.8rem;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .theme-toggle {
+            background: rgba(255, 255, 255, 0.2);
+            border: none;
+            color: white;
+            width: 45px;
+            height: 45px;
+            border-radius: 50%;
+            cursor: pointer;
+            font-size: 1.2rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.3s ease;
+        }
+
+        .theme-toggle:hover {
+            background: rgba(255, 255, 255, 0.3);
+            transform: rotate(45deg);
+        }
+
+        /* Tabs */
+        .tabs {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 30px;
+            background: var(--card-bg);
+            padding: 10px;
+            border-radius: 12px;
+            box-shadow: var(--shadow);
+        }
+
+        .tab-btn {
+            flex: 1;
+            padding: 12px;
+            border: none;
+            background: transparent;
+            color: var(--text-secondary);
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            border-radius: 8px;
+            transition: all 0.3s ease;
+        }
+
+        .tab-btn.active {
+            background: var(--primary-color);
+            color: white;
+        }
+
+        .tab-btn:hover:not(.active) {
+            background: var(--bg-secondary);
+        }
+
+        .tab-content {
+            display: none;
+        }
+
+        .tab-content.active {
+            display: block;
+        }
+
+        /* Midterm Sections */
+        .midterm-section {
+            background: var(--card-bg);
+            border-radius: 15px;
+            padding: 25px;
+            margin-bottom: 25px;
+            box-shadow: var(--shadow);
+        }
+
+        .midterm-section h2 {
+            margin-bottom: 20px;
+            color: var(--text-primary);
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .badge {
+            background: var(--primary-color);
+            color: white;
+            padding: 5px 12px;
+            border-radius: 20px;
+            font-size: 0.9rem;
+            font-weight: normal;
+        }
+
+        /* Table Styles */
+        .co-table {
+            overflow-x: auto;
+            margin-bottom: 20px;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            background: var(--card-bg);
+            border-radius: 10px;
+            overflow: hidden;
+        }
+
+        th {
+            background: var(--primary-color);
+            color: white;
+            padding: 15px;
+            text-align: left;
+            font-weight: 600;
+        }
+
+        td {
+            padding: 15px;
+            border-bottom: 1px solid var(--border-color);
+            color: var(--text-primary);
+        }
+
+        .marks-input {
+            width: 100px;
+            padding: 8px 12px;
+            border: 2px solid var(--border-color);
+            border-radius: 8px;
+            background: var(--bg-primary);
+            color: var(--text-primary);
+            font-size: 1rem;
+            transition: all 0.3s ease;
+        }
+
+        .marks-input:focus {
+            outline: none;
+            border-color: var(--primary-color);
+            box-shadow: 0 0 0 3px rgba(67, 97, 238, 0.1);
+        }
+
+        .marks-input.error {
+            border-color: var(--danger-color);
+            animation: shake 0.3s ease;
+        }
+
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            25% { transform: translateX(-5px); }
+            75% { transform: translateX(5px); }
+        }
+
+        .attainment-cell {
+            color: var(--success-color);
+            font-weight: 600;
+        }
+
+        .contribution-cell {
+            color: var(--primary-color);
+            font-weight: 600;
+        }
+
+        /* Button Styles */
+        .button-group {
+            display: flex;
+            gap: 15px;
+            justify-content: flex-end;
+            margin-top: 20px;
+        }
+
+        .btn-clear, .btn-submit {
+            padding: 12px 25px;
+            border: none;
+            border-radius: 8px;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            transition: all 0.3s ease;
+        }
+
+        .btn-clear {
+            background: var(--bg-secondary);
+            color: var(--text-secondary);
+            border: 1px solid var(--border-color);
+        }
+
+        .btn-clear:hover {
+            background: var(--danger-color);
+            color: white;
+            border-color: var(--danger-color);
+        }
+
+        .btn-submit {
+            background: var(--success-color);
+            color: white;
+        }
+
+        .btn-submit:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(46, 204, 113, 0.3);
+        }
+
+        /* Edit Modal */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.5);
+            z-index: 1000;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .modal.active {
+            display: flex;
+        }
+
+        .modal-content {
+            background: var(--card-bg);
+            padding: 30px;
+            border-radius: 15px;
+            width: 90%;
+            max-width: 400px;
+            position: relative;
+            animation: slideIn 0.3s ease;
+        }
+
+        @keyframes slideIn {
+            from {
+                transform: translateY(-50px);
+                opacity: 0;
+            }
+            to {
+                transform: translateY(0);
+                opacity: 1;
+            }
+        }
+
+        .close {
+            position: absolute;
+            top: 15px;
+            right: 20px;
+            font-size: 1.5rem;
+            cursor: pointer;
+            color: var(--text-secondary);
+        }
+
+        .close:hover {
+            color: var(--danger-color);
+        }
+
+        .modal-form {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+            margin-top: 20px;
+        }
+
+        .modal-form label {
+            font-weight: 600;
+            color: var(--text-primary);
+        }
+
+        .modal-form input {
+            padding: 10px;
+            border: 2px solid var(--border-color);
+            border-radius: 8px;
+            background: var(--bg-primary);
+            color: var(--text-primary);
+            font-size: 1rem;
+        }
+
+        .modal-form input:focus {
+            outline: none;
+            border-color: var(--primary-color);
+        }
+
+        .modal-form input[readonly] {
+            background: var(--bg-secondary);
+            opacity: 0.7;
+        }
+
+        .modal-buttons {
+            display: flex;
+            gap: 10px;
+            margin-top: 10px;
+        }
+
+        .btn-save, .btn-cancel {
+            flex: 1;
+            padding: 12px;
+            border: none;
+            border-radius: 8px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .btn-save {
+            background: var(--success-color);
+            color: white;
+        }
+
+        .btn-save:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(46, 204, 113, 0.3);
+        }
+
+        .btn-cancel {
+            background: var(--bg-secondary);
+            color: var(--text-secondary);
+        }
+
+        .btn-cancel:hover {
+            background: var(--danger-color);
+            color: white;
+        }
+
+        /* Info Card for V&M */
+        .info-card {
+            background: var(--card-bg);
+            border-radius: 15px;
+            padding: 30px;
+            box-shadow: var(--shadow);
+        }
+
+        .vision-mission h3 {
+            color: var(--primary-color);
+            margin: 20px 0 10px;
+        }
+
+        .vision-mission p, .vision-mission ul {
+            color: var(--text-secondary);
+            line-height: 1.8;
+        }
+
+        .vision-mission ul {
+            padding-left: 20px;
+        }
+
+        .vision-mission li {
+            margin-bottom: 10px;
+        }
+
+        /* Edit Button */
+        .edit-btn {
+            background: var(--warning-color);
+            color: white;
+            border: none;
+            padding: 5px 10px;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 0.9rem;
+            transition: all 0.3s ease;
+        }
+
+        .edit-btn:hover {
+            transform: scale(1.1);
+        }
+
+        /* Responsive Design */
+        @media (max-width: 768px) {
+            .container {
+                padding: 15px 10px;
+            }
+
+            .header {
+                padding: 15px;
+                flex-direction: column;
+                gap: 15px;
+                text-align: center;
+            }
+
+            .header h1 {
+                font-size: 1.3rem;
+                justify-content: center;
+            }
+
+            .tabs {
+                flex-direction: column;
+                padding: 5px;
+            }
+
+            .tab-btn {
+                padding: 10px;
+                font-size: 0.95rem;
+            }
+
+            .midterm-section h2 {
+                flex-direction: column;
+                align-items: flex-start;
+                font-size: 1.2rem;
+            }
+
+            .button-group {
+                flex-direction: column;
+            }
+
+            .btn-clear, .btn-submit, .btn-export {
+                width: 100%;
+                justify-content: center;
+            }
+
+            table th, table td {
+                padding: 10px;
+                font-size: 0.85rem;
+            }
+
+            .marks-input {
+                width: 60px;
+                padding: 6px;
+                font-size: 0.9rem;
+            }
+
+            .vision-mission h3 {
+                font-size: 1.1rem;
+            }
+
+            .vision-mission p, .vision-mission ul {
+                font-size: 0.9rem;
+            }
+        }
+        
+        @media (max-width: 480px) {
+            .header h1 {
+                font-size: 1.1rem;
+            }
+            .marks-input {
+                width: 50px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- Header with Dark Mode Toggle -->
+        <header class="header">
+            <h1>
+                <i class="fas fa-university"></i>
+                CO Attainment & Contribution Calculator
+            </h1>
+            <button class="theme-toggle" id="themeToggle">
+                <i class="fas fa-moon"></i>
+            </button>
+        </header>
+
+        <!-- Navigation Tabs -->
+        <div class="tabs">
+            <button class="tab-btn active" onclick="showTab('calculator')">
+                <i class="fas fa-calculator"></i> Calculator
+            </button>
+            <button class="tab-btn" onclick="showTab('institution')">
+                <i class="fas fa-university"></i> Institution V&M
+            </button>
+            <button class="tab-btn" onclick="showTab('department')">
+                <i class="fas fa-building"></i> Department V&M
+            </button>
+        </div>
+
+        <!-- Calculator Tab Content -->
+        <div id="calculator" class="tab-content active">
+            <!-- Midterm 1 Section -->
+            <div class="midterm-section">
+                <h2>
+                    Midterm 1 
+                    <span class="badge">
+                        <i class="fas fa-calculator"></i> Total Max: 40
+                    </span>
+                </h2>
+                <div class="co-table">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>CO</th>
+                                <th>Max Marks</th>
+                                <th>Awarded Marks</th>
+                                <th>Attainment</th>
+                                <th>Contribution</th>
+                            </tr>
+                        </thead>
+                        <tbody id="midterm1-body">
+                            <tr>
+                                <td><strong>CO1</strong></td>
+                                <td><span id="max-label-co1" class="max-marks-val">20</span> <i class="fas fa-pencil-alt" style="margin-left: 8px; color: var(--primary-color); cursor: pointer;" onclick="openEditModal('CO1')" title="Edit CO1 Max Marks"></i></td>
+                                <td><input type="number" id="m1-co1" class="marks-input" min="0" max="20" step="0.5" placeholder="0-20" oninput="calculateMidterm1()"></td>
+                                <td id="m1-att1" class="attainment-cell">0%</td>
+                                <td id="m1-cont1" class="contribution-cell">0%</td>
+                            </tr>
+                            <tr>
+                                <td><strong>CO2</strong></td>
+                                <td><span id="max-label-co2" class="max-marks-val">20</span> <i class="fas fa-pencil-alt" style="margin-left: 8px; color: var(--primary-color); cursor: pointer;" onclick="openEditModal('CO2')" title="Edit CO2 Max Marks"></i></td>
+                                <td><input type="number" id="m1-co2" class="marks-input" min="0" max="20" step="0.5" placeholder="0-20" oninput="calculateMidterm1()"></td>
+                                <td id="m1-att2" class="attainment-cell">0%</td>
+                                <td id="m1-cont2" class="contribution-cell">0%</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+                <div class="button-group">
+                    <button class="btn-clear" onclick="clearMidterm1()">
+                        <i class="fas fa-eraser"></i> Clear
+                    </button>
+                    <button class="btn-submit" onclick="submitMidterm1()">
+                        <i class="fas fa-check-circle"></i> Submit
+                    </button>
+                </div>
+            </div>
+
+            <!-- Midterm 2 Section -->
+            <div class="midterm-section">
+                <h2>
+                    Midterm 2 
+                    <span class="badge">
+                        <i class="fas fa-calculator"></i> Total Max: 40
+                    </span>
+                </h2>
+                <div class="co-table">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>CO</th>
+                                <th>Max Marks</th>
+                                <th>Awarded Marks</th>
+                                <th>Attainment</th>
+                                <th>Contribution</th>
+                            </tr>
+                        </thead>
+                        <tbody id="midterm2-body">
+                            <tr>
+                                <td><strong>CO3</strong></td>
+                                <td><span id="max-label-co3" class="max-marks-val">19</span> <i class="fas fa-pencil-alt" style="margin-left: 8px; color: var(--primary-color); cursor: pointer;" onclick="openEditModal('CO3')" title="Edit CO3 Max Marks"></i></td>
+                                <td><input type="number" id="m2-co3" class="marks-input" min="0" max="19" step="0.5" placeholder="0-19" oninput="calculateMidterm2()"></td>
+                                <td id="m2-att3" class="attainment-cell">0%</td>
+                                <td id="m2-cont3" class="contribution-cell">0%</td>
+                            </tr>
+                            <tr>
+                                <td><strong>CO4</strong></td>
+                                <td><span id="max-label-co4" class="max-marks-val">16</span> <i class="fas fa-pencil-alt" style="margin-left: 8px; color: var(--primary-color); cursor: pointer;" onclick="openEditModal('CO4')" title="Edit CO4 Max Marks"></i></td>
+                                <td><input type="number" id="m2-co4" class="marks-input" min="0" max="16" step="0.5" placeholder="0-16" oninput="calculateMidterm2()"></td>
+                                <td id="m2-att4" class="attainment-cell">0%</td>
+                                <td id="m2-cont4" class="contribution-cell">0%</td>
+                            </tr>
+                            <tr>
+                                <td><strong>CO5</strong></td>
+                                <td><span id="max-label-co5" class="max-marks-val">5</span> <i class="fas fa-pencil-alt" style="margin-left: 8px; color: var(--primary-color); cursor: pointer;" onclick="openEditModal('CO5')" title="Edit CO5 Max Marks"></i></td>
+                                <td><input type="number" id="m2-co5" class="marks-input" min="0" max="5" step="0.5" placeholder="0-5" oninput="calculateMidterm2()"></td>
+                                <td id="m2-att5" class="attainment-cell">0%</td>
+                                <td id="m2-cont5" class="contribution-cell">0%</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+                <div class="button-group">
+                    <button class="btn-clear" onclick="clearMidterm2()">
+                        <i class="fas fa-eraser"></i> Clear
+                    </button>
+                    <button class="btn-submit" onclick="submitMidterm2()">
+                        <i class="fas fa-check-circle"></i> Submit
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Institution V&M Tab Content -->
+        <div id="institution" class="tab-content">
+            <div class="info-card">
+                <h2><i class="fas fa-university"></i> Institution Vision & Mission</h2>
+                <div class="vision-mission">
+                    <h3><i class="fas fa-eye"></i> Vision</h3>
+                    <p>Providing educational opportunities to aspiring students with a view to imbibe the essential concepts along with emergent developments in the chosen fields of study, Instilling the mindset and measures for cultural and social upliftment, and Contributing to the national paradigm of collective responsibility in the path towards growth and prosperity</p>
+                    
+                    <h3><i class="fas fa-bullseye"></i> Mission</h3>
+                    <ul>
+                        <li><i class="fas fa-check-circle" style="color: var(--success-color);"></i> 1. To reach the unreached learners with high-quality mentoring and affordable higher education so as to transform them into successful professionals</li>
+                        <li><i class="fas fa-check-circle" style="color: var(--success-color);"></i> 2.To mould the thought-pattern and effect multi-skilling of the learners in tune with developments the contemporary</li>
+                        <li><i class="fas fa-check-circle" style="color: var(--success-color);"></i> 3.To stick to the governance culture such that the leadership and stakeholders of the institution accelerate performance and espouse to probity</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+
+        <!-- Department V&M Tab Content -->
+        <div id="department" class="tab-content">
+            <div class="info-card">
+                <h2><i class="fas fa-laptop-code"></i> Department Vision & Mission</h2>
+                <div class="vision-mission">
+                    <h3><i class="fas fa-eye"></i> Vision</h3>
+                    <p>To provide a congenial ambience for individuals to develop and blossom as academically superior, socially conscious and nationally responsible citizens.</p>
+                    
+                    <h3><i class="fas fa-bullseye"></i> Mission</h3>
+                    <ul>
+                        <li><i class="fas fa-check-circle" style="color: var(--success-color);"></i> 1.Impart high quality computer knowledge to the students through a dynamic scholastic environment wherein they learn to develop technical, communication and leadership skills to bloom as a versatile professional.</li>
+                        <li><i class="fas fa-check-circle" style="color: var(--success-color);"></i> 2.Develop life-long learning ability that allows them to be adaptive and responsive to the changes in career, society, technology, and  environment.</li>
+                        <li><i class="fas fa-check-circle" style="color: var(--success-color);"></i> 3.Build student community with high ethical standards to undertake innovative research and development in thrust areas of national and international needs.</li>
+                        <li><i class="fas fa-check-circle" style="color: var(--success-color);"></i> 4.Expose the students to the emerging technological the advancements for meeting demands of the industry.</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+
+        <footer style="text-align: center; margin-top: 40px; padding: 25px; border-top: 1px solid var(--border-color);">
+            <p style="font-size: 1.1rem; font-weight: 600; color: var(--text-primary); letter-spacing: 0.5px;">
+                <span style="color: var(--primary-color); font-weight: 500;">Created by -</span>
+                <span style="background: linear-gradient(135deg, var(--primary-color), var(--success-color)); -webkit-background-clip: text; -webkit-text-fill-color: transparent; margin-left: 5px;">MUKESH .M</span>
+            </p>
+        </footer>
+    </div>
+
+    <!-- Edit Modal -->
+    <div id="editModal" class="modal">
+        <div class="modal-content">
+            <span class="close" onclick="closeModal()">&times;</span>
+            <h3><i class="fas fa-edit"></i> Edit Marks</h3>
+            <div class="modal-form">
+                <label for="edit-co">Course Outcome:</label>
+                <input type="text" id="edit-co" readonly>
+                
+                <label for="edit-max">Maximum Marks:</label>
+                <input type="number" id="edit-max" step="0.5" min="1">
+                
+                <div class="modal-buttons">
+                    <button class="btn-save" onclick="saveEdit()">
+                        <i class="fas fa-save"></i> Save Changes
+                    </button>
+                    <button class="btn-cancel" onclick="closeModal()">
+                        <i class="fas fa-times"></i> Cancel
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Data storage
+        let midterm1Data = {
+            co1: { awarded: 0, attainment: 0, contribution: 0 },
+            co2: { awarded: 0, attainment: 0, contribution: 0 }
+        };
+
+        let midterm2Data = {
+            co3: { awarded: 0, attainment: 0, contribution: 0 },
+            co4: { awarded: 0, attainment: 0, contribution: 0 },
+            co5: { awarded: 0, attainment: 0, contribution: 0 }
+        };
+
+        // Dark Mode Toggle
+        const themeToggle = document.getElementById('themeToggle');
+        const icon = themeToggle.querySelector('i');
+
+        themeToggle.addEventListener('click', () => {
+            document.body.dataset.theme = document.body.dataset.theme === 'dark' ? 'light' : 'dark';
+            icon.className = document.body.dataset.theme === 'dark' ? 'fas fa-sun' : 'fas fa-moon';
+        });
+
+        // Tab Switching
+        function showTab(tabId) {
+            // Hide all tabs
+            document.querySelectorAll('.tab-content').forEach(tab => {
+                tab.classList.remove('active');
+            });
+            
+            // Remove active class from all tab buttons
+            document.querySelectorAll('.tab-btn').forEach(btn => {
+                btn.classList.remove('active');
+            });
+            
+            // Show selected tab
+            document.getElementById(tabId).classList.add('active');
+            
+            // Add active class to clicked button
+            event.target.classList.add('active');
+        }
+
+        let maxMarks = {
+            'CO1': 20,
+            'CO2': 20,
+            'CO3': 19,
+            'CO4': 16,
+            'CO5': 5
+        };
+
+        // Midterm 1 Calculations
+        function calculateMidterm1() {
+            const co1 = parseFloat(document.getElementById('m1-co1').value) || 0;
+            const co2 = parseFloat(document.getElementById('m1-co2').value) || 0;
+            
+            // Validate inputs
+            validateInput('m1-co1', maxMarks['CO1']);
+            validateInput('m1-co2', maxMarks['CO2']);
+            
+            // Calculate attainments
+            const att1 = (co1 / maxMarks['CO1']) * 100;
+            const att2 = (co2 / maxMarks['CO2']) * 100;
+            
+            // Calculate total attainment for contribution
+            const totalAtt = att1 + att2;
+            
+            // Calculate contributions
+            const cont1 = totalAtt > 0 ? (att1 / totalAtt) * 100 : 0;
+            const cont2 = totalAtt > 0 ? (att2 / totalAtt) * 100 : 0;
+            
+            // Update display
+            document.getElementById('m1-att1').textContent = att1.toFixed(2) + '%';
+            document.getElementById('m1-att2').textContent = att2.toFixed(2) + '%';
+            document.getElementById('m1-cont1').textContent = cont1.toFixed(2) + '%';
+            document.getElementById('m1-cont2').textContent = cont2.toFixed(2) + '%';
+            
+            // Store data
+            midterm1Data.co1 = { awarded: co1, attainment: att1, contribution: cont1 };
+            midterm1Data.co2 = { awarded: co2, attainment: att2, contribution: cont2 };
+        }
+
+        // Midterm 2 Calculations
+        function calculateMidterm2() {
+            const co3 = parseFloat(document.getElementById('m2-co3').value) || 0;
+            const co4 = parseFloat(document.getElementById('m2-co4').value) || 0;
+            const co5 = parseFloat(document.getElementById('m2-co5').value) || 0;
+            
+            // Validate inputs
+            validateInput('m2-co3', maxMarks['CO3']);
+            validateInput('m2-co4', maxMarks['CO4']);
+            validateInput('m2-co5', maxMarks['CO5']);
+            
+            // Calculate attainments
+            const att3 = (co3 / maxMarks['CO3']) * 100;
+            const att4 = (co4 / maxMarks['CO4']) * 100;
+            const att5 = (co5 / maxMarks['CO5']) * 100;
+            
+            // Calculate total attainment for contribution
+            const totalAtt = att3 + att4 + att5;
+            
+            // Calculate contributions
+            const cont3 = totalAtt > 0 ? (att3 / totalAtt) * 100 : 0;
+            const cont4 = totalAtt > 0 ? (att4 / totalAtt) * 100 : 0;
+            const cont5 = totalAtt > 0 ? (att5 / totalAtt) * 100 : 0;
+            
+            // Update display
+            document.getElementById('m2-att3').textContent = att3.toFixed(2) + '%';
+            document.getElementById('m2-att4').textContent = att4.toFixed(2) + '%';
+            document.getElementById('m2-att5').textContent = att5.toFixed(2) + '%';
+            document.getElementById('m2-cont3').textContent = cont3.toFixed(2) + '%';
+            document.getElementById('m2-cont4').textContent = cont4.toFixed(2) + '%';
+            document.getElementById('m2-cont5').textContent = cont5.toFixed(2) + '%';
+            
+            // Store data
+            midterm2Data.co3 = { awarded: co3, attainment: att3, contribution: cont3 };
+            midterm2Data.co4 = { awarded: co4, attainment: att4, contribution: cont4 };
+            midterm2Data.co5 = { awarded: co5, attainment: att5, contribution: cont5 };
+        }
+
+        // Validate Input
+        function validateInput(inputId, maxValue) {
+            const input = document.getElementById(inputId);
+            const value = parseFloat(input.value) || 0;
+            
+            if (value > maxValue) {
+                input.value = maxValue;
+                input.classList.add('error');
+                setTimeout(() => input.classList.remove('error'), 1000);
+                alert(`Maximum marks allowed is ${maxValue}`);
+            } else if (value < 0) {
+                input.value = 0;
+                input.classList.add('error');
+                setTimeout(() => input.classList.remove('error'), 1000);
+            }
+        }
+
+        // Clear Functions
+        function clearMidterm1() {
+            document.getElementById('m1-co1').value = '';
+            document.getElementById('m1-co2').value = '';
+            
+            document.getElementById('m1-att1').textContent = '0%';
+            document.getElementById('m1-att2').textContent = '0%';
+            document.getElementById('m1-cont1').textContent = '0%';
+            document.getElementById('m1-cont2').textContent = '0%';
+            
+            midterm1Data.co1 = { awarded: 0, attainment: 0, contribution: 0 };
+            midterm1Data.co2 = { awarded: 0, attainment: 0, contribution: 0 };
+
+        }
+
+        function clearMidterm2() {
+            document.getElementById('m2-co3').value = '';
+            document.getElementById('m2-co4').value = '';
+            document.getElementById('m2-co5').value = '';
+            
+            document.getElementById('m2-att3').textContent = '0%';
+            document.getElementById('m2-att4').textContent = '0%';
+            document.getElementById('m2-att5').textContent = '0%';
+            document.getElementById('m2-cont3').textContent = '0%';
+            document.getElementById('m2-cont4').textContent = '0%';
+            document.getElementById('m2-cont5').textContent = '0%';
+            
+            midterm2Data.co3 = { awarded: 0, attainment: 0, contribution: 0 };
+            midterm2Data.co4 = { awarded: 0, attainment: 0, contribution: 0 };
+            midterm2Data.co5 = { awarded: 0, attainment: 0, contribution: 0 };
+        }
+
+        // Submit Functions
+        function submitMidterm1() {
+            if (midterm1Data.co1.awarded > 0 || midterm1Data.co2.awarded > 0) {
+                alert('Midterm 1 data submitted successfully!');
+            } else {
+                alert('Please enter marks before submitting!');
+            }
+        }
+
+        function submitMidterm2() {
+            if (midterm2Data.co3.awarded > 0 || midterm2Data.co4.awarded > 0 || midterm2Data.co5.awarded > 0) {
+                alert('Midterm 2 data submitted successfully!');
+            } else {
+                alert('Please enter marks before submitting!');
+            }
+        }
+
+        // Edit Modal Functions
+        let currentEditCO = '';
+
+        function openEditModal(co) {
+            currentEditCO = co;
+            
+            document.getElementById('edit-co').value = co;
+            document.getElementById('edit-max').value = maxMarks[co];
+            
+            document.getElementById('editModal').classList.add('active');
+        }
+
+        function closeModal() {
+            document.getElementById('editModal').classList.remove('active');
+        }
+
+        function saveEdit() {
+            const newMax = parseFloat(document.getElementById('edit-max').value);
+            
+            if (isNaN(newMax) || newMax < 1) {
+                alert('Please enter a valid max value (1 or more).');
+                return;
+            }
+            
+            maxMarks[currentEditCO] = newMax;
+            
+            // Update the span label
+            const labelId = 'max-label-' + currentEditCO.toLowerCase();
+            const labelEl = document.getElementById(labelId);
+            if(labelEl) {
+                labelEl.textContent = newMax;
+            }
+            
+            // Update the corresponding input field max attribute and recalculate
+            switch(currentEditCO) {
+                case 'CO1':
+                case 'CO2':
+                    document.getElementById('m1-' + currentEditCO.toLowerCase()).max = newMax;
+                    calculateMidterm1();
+                    break;
+                case 'CO3':
+                case 'CO4':
+                case 'CO5':
+                    document.getElementById('m2-' + currentEditCO.toLowerCase()).max = newMax;
+                    calculateMidterm2();
+                    break;
+            }
+            
+            closeModal();
+            alert('Max Marks updated successfully!');
+        }
+
+        // Close modal when clicking outside
+        window.onclick = function(event) {
+            const modal = document.getElementById('editModal');
+            if (event.target == modal) {
+                closeModal();
+            }
+        }
+
+        // Initialize with example data (optional)
+        window.onload = function() {
+            // You can set example data here if needed
+            console.log('CO Attainment Calculator loaded!');
+        };
+    </script>
+</body>
+</html>
